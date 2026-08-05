@@ -9,3 +9,5 @@ __pycache__/
 working/**/*.csv
 working/**/*.png
 working/**/*.pdf
+working/datasets/flores/raw/
+working/datasets/flores/*.txt

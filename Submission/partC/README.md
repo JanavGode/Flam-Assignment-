@@ -17,7 +17,7 @@ The objective is to transform formal responses into natural conversational langu
 - Human review time is limited to approximately 20 hours before launch.
 - No external API budget is available.
 
-These assumptions are used only for planning-level estimation because no production quality measurements are provided in the assignment.
+These assumptions are used only for planning-level estimation because no production quality measurements are provided in the assignment.The available one-week timeline is sufficient for building and evaluating a lightweight rewriting prototype, but not for training or fine-tuning a production translation model.
 
 ---
 
@@ -53,7 +53,7 @@ Advantages include:
 - minimal changes to the existing serving stack,
 - straightforward rollback,
 - independent iteration without retraining the main model,
-- lower engineering risk within the available timeline.
+- lower engineering risk while enabling iterative evaluation before broader deployment.
 
 ---
 
@@ -110,14 +110,14 @@ If after one week fewer than **80%** of reviewed outputs satisfy the success cri
 
 # Day-1 Experiment
 
-Generate approximately **500 synthetic formal → conversational response pairs** for Hindi and Kannada.
+Generate approximately **500 formal → conversational response pairs** for Hindi and Kannada.
 
-Run the rewriter on these examples.
+Evaluate the rewritten outputs using the multilingual evaluation methodology established in Part A, including the newly prepared Kannada and Tamil evaluation sets.
 
 The reviewer evaluates:
 
-- tone,
-- fluency,
+- conversational tone,
+- grammatical correctness,
 - meaning preservation.
 
 This experiment establishes whether rewriting quality justifies further development before investing additional engineering effort.

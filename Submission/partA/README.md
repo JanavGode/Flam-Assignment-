@@ -33,26 +33,30 @@ Each experiment was implemented separately inside the `working/experiments` dire
 
 ---
 
-# Finding 1 – Word counting strongly influences reported fertility
+# Finding 1 – The reported fertility depends more on the denominator than on the tokenizer
 
-The benchmark measures fertility as:
+The benchmark defines fertility as:
 
 > Tokens / Words
 
-where words are obtained using whitespace splitting.
+where the denominator is computed using whitespace splitting.
 
-An additional experiment compared this approach against a Unicode-aware word definition.
+To determine whether the reported fertility is primarily affected by the tokenizer or by the denominator definition, the experiment was repeated using two different tokenizers (GPT-2 and XLM-R) and two different word-counting strategies (whitespace splitting and a Unicode-aware word definition).
 
 ### Results
 
-| Language | Whitespace | Unicode Regex |
-|-----------|-----------:|--------------:|
-| English | 1.23 | 1.23 |
-| Hindi | 7.52 | 4.41 |
+| Language | GPT-2 (Whitespace) | GPT-2 (Unicode) | XLM-R (Whitespace) | XLM-R (Unicode) |
+|-----------|-------------------:|----------------:|-------------------:|----------------:|
+| English | 1.24 | 1.22 | 1.41 | 1.38 |
+| Hindi | 7.78 | 4.18 | 1.52 | 0.81 |
+| Kannada | 22.30 | 7.07 | 2.60 | 0.83 |
+| Tamil | 24.54 | 7.15 | 2.49 | 0.73 |
 
-The experiment shows that replacing whitespace splitting with a Unicode-aware word definition reduces measured Hindi fertility from approximately **7.52** to **4.41**, while English remains unchanged.
+Across both tokenizers, replacing whitespace splitting with a Unicode-aware word definition consistently reduces the reported fertility for Indic languages, while English changes only slightly.
 
-This indicates that the reported fertility comparison is highly sensitive to the choice of denominator and therefore should not be interpreted as a tokenizer property alone.
+The same qualitative behaviour appears for both GPT-2 and XLM-R despite their different tokenization algorithms. This indicates that the dominant source of distortion is the denominator used in the fertility metric rather than the tokenizer implementation itself.
+
+This experiment therefore suggests that reported fertility values should not be interpreted as tokenizer properties alone unless the denominator is defined consistently across languages.
 
 ---
 

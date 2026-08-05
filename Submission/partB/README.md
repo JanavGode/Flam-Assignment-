@@ -121,7 +121,7 @@ A practical deployment improvement would be to cap concurrency near the knee of 
 
 The report concludes that longer prompts improve throughput and extrapolates the batch-24 result to predict approximately 3200 tok/s at batch 48.
 
-Both conclusions come from misinterpreting the `reported_tok_s` column.
+This conclusion arises from interpreting `reported_tok_s` as decoder generation throughput, even though the metric measures total processed tokens.
 
 The reported throughput is numerically consistent with counting both prompt tokens and generated tokens.
 
@@ -154,11 +154,15 @@ However, useful generation throughput ("goodput") is:
 ≈200.9 generated tok/s
 ```
 
-Thus, the benchmark is **not** showing that longer prompts make decoding faster.
+Thus, the benchmark is **not** demonstrating that longer prompts make decoding faster.
 
-It is showing that counting prompt ingestion together with generated tokens inflates the reported throughput.
+Instead, it shows that counting prompt ingestion together with generated tokens inflates the reported throughput.
 
-The report should instead state that `reported_tok_s` measures **total token processing throughput**, not decoder generation throughput. Capacity planning should therefore use generation goodput together with latency rather than relying solely on `reported_tok_s`.
+The report should therefore state that `reported_tok_s` measures **total token processing throughput**, not decoder generation throughput.
+
+This mirrors the conclusion from Part A: engineering decisions should be based on metrics that directly measure the quantity of interest rather than convenient proxy metrics. In Part A, the fertility denominator distorted the interpretation of tokenizer behaviour; here, combining prompt and generated tokens obscures true generation performance.
+
+For production capacity planning, generation goodput together with latency therefore provides a more meaningful operational metric than relying solely on `reported_tok_s`.
 
 ---
 
@@ -175,6 +179,6 @@ The benchmark shows:
 
 KV cache utilization therefore provides an early warning before user-visible degradation occurs.
 
-Unlike throughput alone, KV cache utilization begins increasing before user-visible degradation becomes severe, making it a more proactive operational indicator.
+Consistent with the findings in Parts A and B3, this metric directly measures the resource that limits serving performance rather than acting as an indirect proxy.
 
 As a secondary metric, I would also monitor **preempted sequences**, since any sustained increase indicates that the serving system has exceeded its practical KV-cache capacity.

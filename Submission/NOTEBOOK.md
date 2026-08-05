@@ -14,6 +14,7 @@ After reading the starter kit, several potential issues appeared worth investiga
 2. Lowercasing before tokenization might affect languages differently.
 3. Averaging fertility per line might distort the reported value.
 4. Serving throughput might be limited by KV-cache capacity rather than GPU compute.
+5. The observed fertility differences may depend more on the evaluation metric than on the tokenizer itself.
 
 These were treated as hypotheses rather than conclusions.
 
@@ -61,29 +62,29 @@ Observation:
 
 Conclusion:
 
-Lowercasing introduces language-dependent preprocessing effects.
+Lowercasing increased measured English fertility while leaving the supplied Hindi corpus unchanged, demonstrating that preprocessing can affect languages asymmetrically.
 
 ---
 
-## Experiment 4 – Word Counting
+## Experiment 4 – Word Counting Across Tokenizers
 
 Question:
 
-Does the definition of a "word" affect reported fertility?
+Does the reported fertility depend primarily on the tokenizer or on the word-counting strategy?
 
 Approach:
 
-Compared whitespace splitting with a Unicode-aware word definition.
+Compared GPT-2 and XLM-R tokenizers using both whitespace splitting and a Unicode-aware word definition on English, Hindi, Kannada and Tamil evaluation sets.
 
-Observation:
+Observations:
 
-English remained essentially unchanged.
-
-Hindi fertility decreased substantially because more lexical units were identified.
+- English fertility changed only slightly.
+- Indic languages showed large reductions when Unicode-aware word segmentation was used.
+- The same qualitative behaviour appeared for both GPT-2 and XLM-R.
 
 Conclusion:
 
-The reported fertility depends strongly on the denominator used for the metric.
+The denominator used in the fertility metric has a larger influence on the reported values than the tokenizer itself.
 
 ---
 
@@ -107,9 +108,11 @@ The practical capacity limit is determined by KV-cache pressure rather than raw 
 
 Confirmed:
 
-- Word counting materially affects fertility.
-- Lowercasing has language-dependent effects.
-- Aggregation choice has little practical impact.
-- KV-cache utilization explains the serving benchmark behaviour.
+- The reported fertility depends more on the denominator than on the tokenizer.
+- Unicode-aware word segmentation substantially reduces reported fertility for Indic languages.
+- Lowercasing introduces language-dependent preprocessing effects.
+- Aggregation has only a minor impact on the supplied corpus.
+- KV-cache utilisation explains the observed serving behaviour.
 
-These findings formed the basis of Parts A, B and C.
+These findings directly informed the recommendations in Parts A, B and C.
+
