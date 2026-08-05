@@ -6,11 +6,24 @@ The objective of this investigation was to examine the provided benchmarking scr
 
 ---
 
+## Corpus
+
+The investigation used only the supplied English and Hindi sample corpora (`eng_sample.txt` and `hin_sample.txt`) included in the starter kit.
+
+- Languages: English and Hindi
+- Size: Approximately 10 parallel sentence pairs
+- Domain: Mixed toy sample provided for smoke testing
+- Preprocessing: NFC normalization and the preprocessing implemented in the supplied script unless otherwise stated during individual experiments.
+
+Because the corpus is intentionally small and not representative of production traffic, the reported fertility values should be interpreted only as measurements on the supplied sample rather than general multilingual behaviour.
+
+---
+
 # Investigation Methodology
 
 Rather than relying solely on code inspection, the investigation combined static analysis with controlled experiments.
 
-Three independent experiments were conducted:
+Three controlled experiments were conducted:
 
 1. Compare per-line averaging with corpus-level aggregation.
 2. Measure the effect of lowercasing on tokenizer fertility.
@@ -37,11 +50,9 @@ An additional experiment compared this approach against a Unicode-aware word def
 | English | 1.23 | 1.23 |
 | Hindi | 7.52 | 4.41 |
 
-English remains unchanged because whitespace accurately separates words.
+The experiment shows that replacing whitespace splitting with a Unicode-aware word definition reduces measured Hindi fertility from approximately **7.52** to **4.41**, while English remains unchanged.
 
-Hindi changes substantially because whitespace splitting underestimates the number of lexical units.
-
-Therefore, the reported fertility ratio is highly sensitive to the chosen word-counting strategy.
+This indicates that the reported fertility comparison is highly sensitive to the choice of denominator and therefore should not be interpreted as a tokenizer property alone.
 
 ---
 
@@ -56,9 +67,9 @@ Experimental evaluation produced:
 | English | 1.23 | 1.27 |
 | Hindi | 7.52 | 7.52 |
 
-Lowercasing changes English tokenization but has no effect on Hindi.
+The experiment shows that lowercasing increases the measured English fertility (1.23 → 1.27) while producing no measurable change for the supplied Hindi corpus.
 
-Consequently, the evaluation applies language-dependent preprocessing that affects only one language.
+Consequently, the preprocessing step has language-dependent effects that should be considered when comparing fertility across languages.
 
 ---
 
@@ -66,9 +77,9 @@ Consequently, the evaluation applies language-dependent preprocessing that affec
 
 The benchmark averages fertility on a per-line basis.
 
-A comparison with corpus-level aggregation showed only a small difference (approximately 1%).
+The corpus-level aggregation produced nearly identical results (approximately 1.28 vs. 1.27 for English and 7.60 vs. 7.52 for Hindi).
 
-Therefore, this implementation choice is unlikely to materially affect the reported conclusions.
+Therefore, aggregation choice has only a minor influence for the supplied corpus.
 
 ---
 
@@ -78,26 +89,23 @@ The serving benchmark reports latency and throughput measurements for a single e
 
 The report extrapolates these observations into broader conclusions regarding deployment performance.
 
-However, no evidence is presented for:
+The benchmark evaluates only the supplied workload and hardware configuration.
 
-- multiple batch sizes
-- varying prompt lengths
-- different concurrency levels
-- hardware sensitivity
+Although throughput and latency are reported, the available evidence does not establish that the same behaviour would hold under different prompt lengths, hardware configurations or deployment settings.
 
-The conclusions should therefore be interpreted only within the tested configuration.
+Therefore, conclusions should be limited to the evaluated benchmark configuration.
 
 ---
 
 # Recommendations
 
-1. Replace whitespace-based word counting with a Unicode-aware segmentation strategy.
+1. Replace whitespace-based word counting with a Unicode-aware word segmentation strategy to reduce language-dependent denominator bias.
 
-2. Avoid language-specific preprocessing unless applied consistently across all evaluated languages.
+2. Either remove lowercasing or apply preprocessing consistently across all evaluated languages.
 
-3. Report corpus-level fertility in addition to per-line averages.
+3. Report both corpus-level and per-line fertility to demonstrate that aggregation does not materially affect conclusions.
 
-4. Restrict performance conclusions to experimentally evaluated settings.
+4. Clearly distinguish benchmark observations from deployment recommendations and avoid extrapolating beyond the evaluated configuration.
 
 ---
 
@@ -106,3 +114,5 @@ The conclusions should therefore be interpreted only within the tested configura
 The investigation used the provided sample corpora and benchmarking scripts.
 
 No additional datasets or tokenizer implementations were introduced, ensuring that all findings remain directly reproducible within the supplied repository.
+
+The experiments evaluate only the supplied English and Hindi corpora and should not be interpreted as measurements of all multilingual tokenization behaviour.
