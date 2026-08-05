@@ -5,7 +5,7 @@ __pycache__/
 .env
 *.log
 
-working/outputs/
+
 working/**/*.csv
 working/**/*.png
 working/**/*.pdf
